@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 from playwright.sync_api import sync_playwright
 
-from collectors import (
+from heap_monitor.collectors import (
     get_performance_metrics,
     get_dom_metrics,
     get_all_event_listeners,
@@ -24,7 +24,7 @@ from collectors import (
     ConsoleTracker,
     get_performance_warnings,
 )
-from analysis import (
+from heap_monitor.analysis import (
     detect_gc_event,
     analyze_memory_change,
     predict_memory_trend,
@@ -35,14 +35,14 @@ from analysis import (
     detect_framework,
     get_framework_memory_analysis,
 )
-from ui import (
+from heap_monitor.ui import (
     create_monitoring_chart,
     render_analysis_tabs,
     render_metrics_row,
     render_monitoring_status,
     COLORS,
 )
-from utils import bytes_to_mb
+from heap_monitor.utils import bytes_to_mb
 
 
 # Cache for expensive operations (collected less frequently)

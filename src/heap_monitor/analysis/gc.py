@@ -2,7 +2,7 @@
 
 from typing import Optional
 
-from utils import bytes_to_mb
+from heap_monitor.utils import bytes_to_mb
 
 
 def detect_gc_event(prev_metrics: Optional[dict], curr_metrics: Optional[dict]) -> Optional[dict]:

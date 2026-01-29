@@ -10,9 +10,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install Python dependencies
+# Copy package files and install
+COPY pyproject.toml .
 COPY requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+COPY src/ ./src/
+RUN pip install --no-cache-dir --user -e .
 
 
 FROM python:3.11-slim
@@ -67,19 +69,19 @@ RUN playwright install chromium
 # Switch back to root to copy files
 USER root
 
-# Copy application code
-COPY --chown=appuser:appuser app.py .
-COPY --chown=appuser:appuser monitoring.py .
-COPY --chown=appuser:appuser utils.py .
-COPY --chown=appuser:appuser ui/ ./ui/
-COPY --chown=appuser:appuser analysis/ ./analysis/
-COPY --chown=appuser:appuser collectors/ ./collectors/
+# Copy application source
+COPY --chown=appuser:appuser pyproject.toml .
+COPY --chown=appuser:appuser src/ ./src/
 
-# Final ownership
-RUN chown -R appuser:appuser /app
+# Install package in editable mode for the appuser
+RUN pip install --no-cache-dir -e . && \
+    chown -R appuser:appuser /app
 
 # Switch to non-root user
 USER appuser
+
+# Set Python path to include src
+ENV PYTHONPATH=/app/src
 
 # Expose Streamlit port
 EXPOSE 8501
@@ -95,4 +97,4 @@ ENV STREAMLIT_SERVER_HEADLESS=true
 ENV STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 
 # Run the application
-ENTRYPOINT ["streamlit", "run", "app.py"]
+ENTRYPOINT ["streamlit", "run", "src/heap_monitor/app.py"]

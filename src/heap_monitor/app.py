@@ -9,8 +9,8 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 
-from monitoring import run_monitoring
-from ui import (
+from heap_monitor.core import run_monitoring
+from heap_monitor.ui import (
     CUSTOM_CSS,
     render_header,
     render_info_card,

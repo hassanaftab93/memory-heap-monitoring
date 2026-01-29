@@ -5,11 +5,11 @@ from typing import List, Optional, Dict
 import pandas as pd
 import streamlit as st
 
-from analysis import (
+from heap_monitor.analysis import (
     calculate_correlations,
     get_leak_summary,
 )
-from utils import bytes_to_mb
+from heap_monitor.utils import bytes_to_mb
 from .styles import COLORS
 
 
