@@ -1,0 +1,45 @@
+version: "3.8"
+
+services:
+  heap-monitor:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: heap-memory-monitor
+    ports:
+      - "8501:8501"
+    environment:
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+      - STREAMLIT_SERVER_HEADLESS=true
+      - STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+    volumes:
+      # Mount for persisting exported CSV files (optional)
+      - heap-monitor-data:/app/exports
+    restart: unless-stopped
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    # Security options
+    security_opt:
+      - no-new-privileges:true
+    # Chromium needs these capabilities for sandboxing
+    cap_add:
+      - SYS_ADMIN
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  heap-monitor-data:
+    driver: local
